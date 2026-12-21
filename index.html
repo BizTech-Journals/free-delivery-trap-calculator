@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Free Delivery Trap Calculator — Biz Tech Journals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f4f7; --surface:#ffffff; --surface2:#eef1f5; --ink:#10131a; --muted:#5b6472;
+    --line:#dde2ea; --navy:#0c1222; --navy2:#151e36; --accent:#ff4d24; --accent-ink:#c62f0e;
+    --green:#0a7d4f; --green-bg:#e2f5ec; --red:#d92d20; --red-bg:#fdecea; --amber:#9a6200; --amber-bg:#fdf0d3;
+    --shadow:0 18px 45px rgba(12,18,34,.12);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0e14; --surface:#151a24; --surface2:#1c2331; --ink:#f2f4f8; --muted:#a6b0c0;
+      --line:#2a3345; --accent-ink:#ff8a6b; --green:#3dd598; --green-bg:#103326; --red:#ff7a6e; --red-bg:#3a1a17;
+      --amber:#ffc95c; --amber-bg:#38300f; --shadow:0 18px 45px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 56px}
+
+  /* ---------- Hero ---------- */
+  .hero{margin:0 -16px;background:radial-gradient(900px 480px at 85% -10%,#2a3a6b 0%,transparent 60%),linear-gradient(160deg,var(--navy2),var(--navy));
+    color:#fff;border-radius:0 0 28px 28px;padding:26px 20px 30px;position:relative;overflow:hidden}
+  .hero::after{content:"₹";position:absolute;right:-18px;bottom:-72px;font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:800;font-size:260px;line-height:1;color:rgba(255,255,255,.05);pointer-events:none}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;font-size:15px}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;
+    font-family:"Bricolage Grotesque",sans-serif;font-size:19px;font-weight:800;color:#fff;flex:none}
+  .brand small{display:block;font-weight:600;color:#aeb9d4;font-size:12px;letter-spacing:.04em}
+  .hero h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,8.5vw,62px);
+    line-height:1.02;letter-spacing:-.01em;margin:26px 0 12px;max-width:14ch;position:relative;z-index:1}
+  .hero h1 .hl{color:#ffb59f}
+  .hero h1 .hl2{color:#ff6b45}
+  .hero p{margin:0;color:#c3cbdf;font-size:16px;line-height:1.55;max-width:52ch;position:relative;z-index:1}
+  .hero .free-tag{display:inline-block;margin-top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+    color:#fff;font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;position:relative;z-index:1}
+  .hero .free-tag b{color:#ffb59f}
+
+  /* ---------- Layout ---------- */
+  .grid{display:grid;gap:18px;margin-top:20px}
+  @media(min-width:880px){ .grid{grid-template-columns:1fr 1.05fr;align-items:start}
+    .results{position:sticky;top:18px} .hero{padding:34px 40px 40px;margin:0 -24px} .wrap{padding:0 24px 64px} }
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card h2{font-family:"Bricolage Grotesque",sans-serif;font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+  .card .sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 18px}
+
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .presets button{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700;
+    font-size:13.5px;padding:9px 14px;border-radius:999px}
+  .presets button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:4px}
+  .field-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+  .field label{font-weight:700;font-size:15px}
+  .field .hint{color:var(--muted);font-size:12.5px;font-weight:500;margin-top:2px}
+  .money{display:flex;align-items:center;background:var(--surface2);border:1.5px solid var(--line);border-radius:12px;
+    padding:0 6px 0 12px;flex:none}
+  .money span{font-weight:800;color:var(--muted)}
+  .money input{width:86px;border:0;background:transparent;color:var(--ink);font-weight:800;font-size:18px;
+    text-align:right;padding:10px 4px;outline:none;font-variant-numeric:tabular-nums}
+  .money:focus-within{border-color:var(--accent)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);border:3px solid var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.3);margin-top:-10px}
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--surface2)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid var(--surface)}
+
+  .gapbar{margin-top:6px;background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:14px 16px}
+  .gapbar .row{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;gap:10px}
+  .gapbar .row span:last-child{color:var(--accent-ink);text-align:right}
+  .track{height:12px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden;display:flex}
+  .track .fill-cart{background:var(--navy2);height:100%;transition:width .25s}
+  @media(prefers-color-scheme:dark){.track .fill-cart{background:#7d90c4}}
+  .track .fill-extra{background:var(--accent);height:100%;transition:width .25s}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:9px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+  /* ---------- Results ---------- */
+  .verdict{border-radius:16px;padding:20px;margin-bottom:16px}
+  .verdict.trap{background:var(--red-bg)} .verdict.smart{background:var(--green-bg)} .verdict.warn{background:var(--amber-bg)}
+  .verdict .vlabel{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .verdict.trap .vlabel{color:var(--red)} .verdict.smart .vlabel{color:var(--green)} .verdict.warn .vlabel{color:var(--amber)}
+  .verdict .vbig{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(30px,7vw,42px);
+    line-height:1.08;margin:8px 0 8px;letter-spacing:-.01em}
+  .verdict p{margin:0;font-size:15px;line-height:1.55}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .receipt{border:1.5px solid var(--line);border-radius:16px;padding:16px 14px;background:var(--surface)}
+  .receipt.winner{border-color:var(--green)}
+  .receipt .rlabel{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.35;min-height:34px}
+  .receipt .rtotal{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(26px,6.5vw,36px);
+    margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .receipt .rmath{font-size:13px;color:var(--muted);font-weight:600;line-height:1.45}
+  .receipt .badge{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;
+    background:var(--green-bg);color:var(--green)}
+  .receipt .badge.bad{background:var(--red-bg);color:var(--red)}
+  .bar{height:9px;border-radius:99px;background:var(--surface2);margin-top:12px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;transition:width .25s}
+  .bar .b-pay{background:#7d90c4} .bar .b-add{background:var(--accent)}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .stat{background:var(--surface2);border-radius:16px;padding:16px}
+  .stat .slabel{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.4}
+  .stat .svalue{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:28px;margin:5px 0 3px;font-variant-numeric:tabular-nums}
+  .stat .snote{font-size:13px;color:var(--muted);line-height:1.5;font-weight:500}
+
+  .want{border-top:1px solid var(--line);padding-top:18px;margin-bottom:18px}
+  .want h3{margin:0 0 4px;font-size:16px}
+  .want p{margin:0 0 6px;color:var(--muted);font-size:14px;line-height:1.5}
+  .want .wrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .want .wval{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;white-space:nowrap}
+  .want .net{font-size:15px;font-weight:700;line-height:1.5;margin-top:4px}
+  .want .net.good{color:var(--green)} .want .net.bad{color:var(--red)}
+
+  .actions{display:grid;gap:10px}
+  @media(min-width:560px){.actions{grid-template-columns:1fr 1fr}}
+  .btn{border:0;border-radius:14px;font-weight:800;font-size:15.5px;padding:14px 16px;display:flex;align-items:center;justify-content:center;gap:9px}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.secondary{background:var(--ink);color:var(--bg)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:19px;height:19px;flex:none}
+  .toast{margin-top:12px;font-size:14px;font-weight:700;color:var(--green);min-height:20px;text-align:center}
+
+  .rule{margin-top:18px;background:var(--navy);color:#fff;border-radius:var(--radius);padding:24px 22px;position:relative;overflow:hidden}
+  .rule h2{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(21px,5vw,27px);margin:0 0 8px;line-height:1.2;max-width:26ch}
+  .rule p{margin:0;color:#c3cbdf;line-height:1.6;font-size:15px;max-width:62ch}
+  .rule .handle{margin-top:16px;font-weight:800;color:#ffb59f;font-size:14.5px}
+  footer{margin-top:22px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" style="padding-top:0">
+  <header class="hero">
+    <div class="brand"><span class="mark" aria-hidden="true">B</span>
+      <span>Biz Tech Journals<small>@biz_tech_journals</small></span></div>
+    <h1 id="heroTitle">You didn’t save <span class="hl">₹49</span>. You spent <span class="hl2">₹100 extra</span>.</h1>
+    <p>The app didn’t remove the delivery cost — it moved it into a bigger order. Run your own cart through the trap and see what “free” really cost you.</p>
+    <!--<span class="free-tag">Comment <b>FREE</b> on the reel · this is your calculator</span>-->
+  </header>
+
+  <div class="grid">
+    <!-- Inputs -->
+    <section class="card" aria-label="Your order">
+      <h2>Your order</h2>
+      <p class="sub">Drag the sliders or type the amounts from your app. Everything updates instantly.</p>
+
+      <div class="presets" role="group" aria-label="Example scenarios">
+        <button type="button" data-preset="reel" aria-pressed="true">▶ Reel example</button>
+        <button type="button" data-preset="smart" aria-pressed="false">Smart add-on</button>
+        <button type="button" data-preset="trap" aria-pressed="false">Big trap</button>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <div><label for="cartNum">Current cart value</label><div class="hint">What you actually wanted to order</div></div>
+          <div class="money"><span>₹</span><input id="cartNum" type="number" inputmode="numeric" min="0" step="1" value="399"></div>
+        </div>
+        <input id="cartRange" type="range" min="0" max="2000" step="1" value="399" aria-label="Current cart value slider">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <div><label for="thresholdNum">Free-delivery threshold</label><div class="hint">“Free delivery above ₹…”</div></div>
+          <div class="money"><span>₹</span><input id="thresholdNum" type="number" inputmode="numeric" min="0" step="1" value="499"></div>
+        </div>
+        <input id="thresholdRange" type="range" min="0" max="2000" step="1" value="499" aria-label="Free delivery threshold slider">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <div><label for="feeNum">Delivery fee</label><div class="hint">What you’d pay if you just ordered</div></div>
+          <div class="money"><span>₹</span><input id="feeNum" type="number" inputmode="numeric" min="0" step="1" value="49"></div>
+        </div>
+        <input id="feeRange" type="range" min="0" max="250" step="1" value="49" aria-label="Delivery fee slider">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <div><label for="extraNum">Extra item you added</label><div class="hint">The dessert you never planned to buy</div></div>
+          <div class="money"><span>₹</span><input id="extraNum" type="number" inputmode="numeric" min="0" step="1" value="149"></div>
+        </div>
+        <input id="extraRange" type="range" min="0" max="1000" step="1" value="149" aria-label="Extra item price slider">
+      </div>
+
+      <div class="gapbar" aria-live="polite">
+        <div class="row"><span id="gapLeft">Cart ₹399 of ₹499</span><span id="gapRight">₹100 short of free delivery</span></div>
+        <div class="track" aria-hidden="true"><div class="fill-cart" id="fillCart"></div><div class="fill-extra" id="fillExtra"></div></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#3c4d7d"></i>Your cart</span>
+          <span><i class="dot" style="background:var(--accent)"></i>Extra item</span>
+          <span id="gapNote">Adding ₹149 unlocks free delivery</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="card results" aria-label="Your result">
+      <div class="verdict trap" id="verdict" aria-live="polite">
+        <div class="vlabel" id="vLabel">🚨 It’s a trap</div>
+        <div class="vbig" id="vBig">You spent ₹100 extra to avoid a ₹49 fee.</div>
+        <p id="vText">That extra item needed to be worth at least ₹100 to you for this to make sense.</p>
+      </div>
+
+      <div class="compare">
+        <div class="receipt" id="receiptPay">
+          <div class="rlabel">Just pay delivery</div>
+          <div class="rtotal" id="payTotal">₹448</div>
+          <div class="rmath" id="payMath">₹399 cart + ₹49 delivery</div>
+          <div class="bar" aria-hidden="true"><i class="b-pay" id="barPay"></i></div>
+          <span class="badge" id="payBadge">Cheaper by ₹100</span>
+        </div>
+        <div class="receipt" id="receiptAdd">
+          <div class="rlabel">Add item · “free” delivery</div>
+          <div class="rtotal" id="addTotal">₹548</div>
+          <div class="rmath" id="addMath">₹399 cart + ₹149 extra + ₹0 delivery</div>
+          <div class="bar" aria-hidden="true"><i class="b-add" id="barAdd"></i></div>
+          <span class="badge bad" id="addBadge">₹100 more</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="slabel">Real extra spent</div>
+          <div class="svalue" id="statExtra">₹100</div>
+          <div class="snote" id="statExtraNote">More cash out of your pocket than just paying the ₹49 fee.</div>
+        </div>
+        <div class="stat">
+          <div class="slabel">Break-even value</div>
+          <div class="svalue" id="statBreak">₹100</div>
+          <div class="snote" id="statBreakNote">The ₹149 item must be worth at least this much to you — 67% of its price.</div>
+        </div>
+      </div>
+
+      <div class="want">
+        <h3>Honestly — what’s that extra item worth to you?</h3>
+        <p>If delivery were already free, what would you happily pay for it?</p>
+        <div class="wrow">
+          <input id="wantRange" type="range" min="0" max="149" step="1" value="0" aria-label="What the extra item is worth to you" style="flex:1">
+          <span class="wval" id="wantVal">₹0</span>
+        </div>
+        <div class="net bad" id="wantNet">At ₹0 of real want, you’re ₹100 worse off than just paying delivery.</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="copyBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          Copy my result</button>
+        <button type="button" class="btn secondary" id="cardBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Download Story card</button>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+  </div>
+
+  <section class="rule">
+    <h2>The one-question test before you add anything</h2>
+    <p>“Would I buy this extra item if delivery were already free?” If the answer is no, the ₹49 fee was never the expensive option — the “free” delivery was. A visible fee feels painful; spending more to avoid it feels like winning. That feeling is the product.</p>
+    <div class="handle">@biz_tech_journals · Biz Tech Journals</div>
+  </section>
+
+  <footer>Send this to the friend who always adds dessert “for free delivery.”<br>Taxes and other app charges aren’t included — they only make the trap deeper.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var fields = {
+    cart:      { num:$("cartNum"),      range:$("cartRange") },
+    threshold: { num:$("thresholdNum"), range:$("thresholdRange") },
+    fee:       { num:$("feeNum"),       range:$("feeRange") },
+    extra:     { num:$("extraNum"),     range:$("extraRange") }
+  };
+  var want = 0, state = null;
+
+  function fmt(n){
+    n = Math.round(n * 100) / 100;
+    var s = (Math.abs(n) % 1 === 0) ? String(Math.abs(n)) : Math.abs(n).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
+    var parts = s.split("."), int = parts[0];
+    if (int.length > 3){
+      var last3 = int.slice(-3), rest = int.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+      int = rest + "," + last3;
+    }
+    return (n < 0 ? "−₹" : "₹") + int + (parts[1] ? "." + parts[1] : "");
+  }
+  function val(key){
+    var n = parseFloat(fields[key].num.value);
+    return (isNaN(n) || n < 0) ? 0 : n;
+  }
+
+  function compute(){
+    var cart = val("cart"), threshold = val("threshold"), fee = val("fee"), extra = val("extra");
+    var alreadyFree = cart >= threshold;
+    var unlocks = !alreadyFree && (cart + extra >= threshold);
+    var payTotal = alreadyFree ? cart : cart + fee;
+    var addFee = (alreadyFree || unlocks) ? 0 : fee;
+    var addTotal = cart + extra + addFee;
+    var diff = addTotal - payTotal;               // >0 extra spent, <0 cash saved
+    var breakEven = Math.max(0, diff);
+    var gap = Math.max(0, threshold - cart);
+    return { cart:cart, threshold:threshold, fee:fee, extra:extra, alreadyFree:alreadyFree,
+             unlocks:unlocks, payTotal:payTotal, addTotal:addTotal, addFee:addFee,
+             diff:diff, breakEven:breakEven, gap:gap };
+  }
+
+  function verdictFor(s){
+    if (s.alreadyFree) return { kind:"warn", label:"⚠️ You already had free delivery",
+      big:"Your cart already clears " + fmt(s.threshold) + ".",
+      text:"Adding a " + fmt(s.extra) + " item saves you nothing on delivery — it’s just " + fmt(s.extra) + " more spending. Buy it only if you actually want it." };
+    if (!s.unlocks) return { kind:"trap", label:"🚨 Double trap",
+      big:"You paid for the item AND the delivery fee.",
+      text:"Your cart plus the " + fmt(s.extra) + " item is still " + fmt(s.threshold - s.cart - s.extra) +
+           " short of " + fmt(s.threshold) + ", so the " + fmt(s.fee) + " fee still applies. That’s " + fmt(s.diff) + " extra for nothing saved." };
+    if (s.diff < 0) return { kind:"smart", label:"✅ Smart move — this one works",
+      big:"You saved " + fmt(-s.diff) + " in cash, and got the item.",
+      text:"The " + fmt(s.extra) + " add-on costs less than the " + fmt(s.fee) + " delivery fee it replaced. Even if the item is worth ₹0 to you, you come out ahead." };
+    if (s.diff === 0) return { kind:"smart", label:"✅ Perfect break-even",
+      big:"Same total — the item is effectively free.",
+      text:"The " + fmt(s.extra) + " item exactly replaces the " + fmt(s.fee) + " delivery fee. Anything you enjoy about it is pure bonus." };
+    return { kind:"trap", label:"🚨 It’s a trap",
+      big:"You spent " + fmt(s.diff) + " extra to avoid a " + fmt(s.fee) + " fee.",
+      text:"That extra item needed to be worth at least " + fmt(s.breakEven) + " to you for this to make sense. If you wouldn’t buy it with free delivery already on, just pay the fee." };
+  }
+
+  function render(){
+    var s = compute(); state = s;
+    var v = verdictFor(s);
+
+    // Hero headline follows the numbers
+    var hero = $("heroTitle");
+    if (s.alreadyFree) hero.innerHTML = "You already had <span class=\"hl\">free delivery</span>.";
+    else if (!s.unlocks) hero.innerHTML = "You paid the fee <span class=\"hl2\">and</span> bought the extra.";
+    else if (s.diff < 0) hero.innerHTML = "This time, “free” delivery <span class=\"hl\">actually saved you " + fmt(-s.diff) + "</span>.";
+    else if (s.diff === 0) hero.innerHTML = "Exactly break-even. <span class=\"hl\">The item was free.</span>";
+    else hero.innerHTML = "You didn’t save <span class=\"hl\">" + fmt(s.fee) + "</span>. You spent <span class=\"hl2\">" + fmt(s.diff) + " extra</span>.";
+
+    // Gap bar
+    $("gapLeft").textContent = "Cart " + fmt(s.cart) + " of " + fmt(s.threshold);
+    $("gapRight").textContent = s.alreadyFree ? "Free delivery already unlocked 🎉"
+      : fmt(s.gap) + " short of free delivery";
+    var denom = Math.max(s.threshold, s.cart + s.extra, 1);
+    $("fillCart").style.width = (s.cart / denom * 100) + "%";
+    $("fillExtra").style.width = (s.extra / denom * 100) + "%";
+    $("gapNote").textContent = s.alreadyFree ? "No add-on needed"
+      : s.unlocks ? "Adding " + fmt(s.extra) + " unlocks free delivery"
+      : "Adding " + fmt(s.extra) + " still doesn’t unlock it";
+
+    // Verdict
+    var box = $("verdict"); box.className = "verdict " + v.kind;
+    $("vLabel").textContent = v.label;
+    $("vBig").textContent = v.big;
+    $("vText").textContent = v.text;
+
+    // Comparison receipts
+    $("payTotal").textContent = fmt(s.payTotal);
+    $("payMath").textContent = s.alreadyFree
+      ? fmt(s.cart) + " cart + ₹0 delivery (already free)"
+      : fmt(s.cart) + " cart + " + fmt(s.fee) + " delivery";
+    $("addTotal").textContent = fmt(s.addTotal);
+    $("addMath").textContent = fmt(s.cart) + " cart + " + fmt(s.extra) + " extra + " + fmt(s.addFee) + " delivery";
+    var maxTotal = Math.max(s.payTotal, s.addTotal, 1);
+    $("barPay").style.width = (s.payTotal / maxTotal * 100) + "%";
+    $("barAdd").style.width = (s.addTotal / maxTotal * 100) + "%";
+    var payBadge = $("payBadge"), addBadge = $("addBadge");
+    $("receiptPay").classList.toggle("winner", s.diff > 0);
+    $("receiptAdd").classList.toggle("winner", s.diff < 0);
+    if (s.diff > 0){ payBadge.textContent = "Cheaper by " + fmt(s.diff); payBadge.className = "badge";
+                     addBadge.textContent = fmt(s.diff) + " more"; addBadge.className = "badge bad"; }
+    else if (s.diff < 0){ payBadge.textContent = fmt(-s.diff) + " more"; payBadge.className = "badge bad";
+                     addBadge.textContent = "Cheaper by " + fmt(-s.diff); addBadge.className = "badge"; }
+    else { payBadge.textContent = "Same total"; payBadge.className = "badge";
+           addBadge.textContent = "Same total"; addBadge.className = "badge"; }
+
+    // Stats
+    $("statExtra").textContent = s.diff >= 0 ? fmt(s.diff) : "−" + fmt(-s.diff);
+    $("statExtraNote").textContent = s.diff > 0
+      ? "More cash out of your pocket than just paying the " + fmt(s.fee) + " fee."
+      : s.diff < 0 ? "You actually keep this much cash versus paying the " + fmt(s.fee) + " fee."
+      : "Not a rupee more than just paying the fee.";
+    $("statBreak").textContent = fmt(s.breakEven);
+    $("statBreakNote").textContent = s.breakEven > 0
+      ? "The " + fmt(s.extra) + " item must be worth at least this much to you" +
+        (s.extra > 0 ? " — " + Math.round(s.breakEven / s.extra * 100) + "% of its price." : ".")
+      : "No break-even needed — you save cash even if the item is worth ₹0 to you.";
+
+    // Want-it slider
+    var wr = $("wantRange");
+    wr.max = Math.max(0, s.extra);
+    if (want > s.extra) want = s.extra;
+    wr.value = want;
+    $("wantVal").textContent = fmt(want);
+    var net = want - s.diff; // value gained minus extra cash spent
+    var netEl = $("wantNet");
+    if (net > 0){ netEl.className = "net good";
+      netEl.textContent = "At " + fmt(want) + " of real want, you come out " + fmt(net) + " ahead. Worth it. ✅"; }
+    else if (net === 0){ netEl.className = "net good";
+      netEl.textContent = "At " + fmt(want) + " of real want, you exactly break even."; }
+    else { netEl.className = "net bad";
+      netEl.textContent = "At " + fmt(want) + " of real want, you’re " + fmt(-net) + " worse off than just paying delivery."; }
+  }
+
+  function syncFrom(key, source){
+    var f = fields[key];
+    if (source === "range") f.num.value = f.range.value;
+    else {
+      var n = val(key);
+      if (n > parseFloat(f.range.max)) f.range.max = n;
+      f.range.value = n;
+    }
+    clearPresets();
+    render();
+  }
+  Object.keys(fields).forEach(function(key){
+    fields[key].range.addEventListener("input", function(){ syncFrom(key, "range"); });
+    fields[key].num.addEventListener("input", function(){ syncFrom(key, "num"); });
+    fields[key].num.addEventListener("blur", function(){
+      fields[key].num.value = val(key); render();
+    });
+  });
+  $("wantRange").addEventListener("input", function(){ want = parseFloat(this.value) || 0; render(); });
+
+  var presets = {
+    reel:  { cart:399, threshold:499, fee:49, extra:149 },
+    smart: { cart:470, threshold:499, fee:49, extra:39 },
+    trap:  { cart:299, threshold:499, fee:39, extra:249 }
+  };
+  var presetBtns = document.querySelectorAll("[data-preset]");
+  function clearPresets(){ presetBtns.forEach(function(b){ b.setAttribute("aria-pressed","false"); }); }
+  presetBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var p = presets[btn.getAttribute("data-preset")];
+      Object.keys(p).forEach(function(key){
+        fields[key].num.value = p[key];
+        fields[key].range.value = p[key];
+      });
+      want = 0;
+      clearPresets(); btn.setAttribute("aria-pressed","true");
+      render();
+    });
+  });
+
+  function resultText(){
+    var s = state, v = verdictFor(s);
+    return "🧾 FREE DELIVERY TRAP CHECK\n" +
+      v.big + "\n\n" +
+      "• Just pay delivery: " + fmt(s.payTotal) + " (" + fmt(s.cart) + " cart + " + fmt(s.alreadyFree ? 0 : s.fee) + " fee)\n" +
+      "• Add the " + fmt(s.extra) + " item: " + fmt(s.addTotal) + " (" + fmt(s.cart) + " + " + fmt(s.extra) + " + " + fmt(s.addFee) + " delivery)\n" +
+      "• Real extra spent: " + (s.diff >= 0 ? fmt(s.diff) : "−" + fmt(-s.diff)) + "\n" +
+      "• Break-even: the item must be worth at least " + fmt(s.breakEven) + " to me\n\n" +
+      "Would I buy it if delivery were already free? That’s the test.\n" +
+      "— Biz Tech Journals @biz_tech_journals";
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.textContent = ""; }, 3500);
+  }
+
+  $("copyBtn").addEventListener("click", function(){
+    var text = resultText();
+    function done(){ toast("Copied — paste it anywhere 📋"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ toast("Copy didn’t work here — screenshot the result instead."); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ---------- Downloadable Story card (1080 × 1920) ---------- */
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+    var words = text.split(" "), line = "", yy = y;
+    for (var i = 0; i < words.length; i++){
+      var test = line ? line + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line){
+        ctx.fillText(line, x, yy); line = words[i]; yy += lineHeight;
+      } else line = test;
+    }
+    if (line) ctx.fillText(line, x, yy);
+    return yy;
+  }
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  $("cardBtn").addEventListener("click", function(){
+    var s = state, v = verdictFor(s);
+    var W = 1080, H = 1920;
+    var canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    var DISPLAY = '"Bricolage Grotesque","Archivo",sans-serif';
+    var BODY = '"Archivo",sans-serif';
+
+    var grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, "#18264a"); grad.addColorStop(0.55, "#0c1222"); grad.addColorStop(1, "#0c1222");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,255,255,0.045)";
+    ctx.font = "800 900px " + DISPLAY; ctx.textAlign = "right";
+    ctx.fillText("₹", W + 60, H - 90);
+    ctx.textAlign = "left";
+
+    var pad = 84, y = 150;
+    // Brand
+    ctx.fillStyle = "#ff4d24"; roundRect(ctx, pad, y - 56, 76, 76, 18); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "800 48px " + DISPLAY; ctx.textAlign = "center";
+    ctx.fillText("B", pad + 38, y);
+    ctx.textAlign = "left";
+    ctx.font = "800 40px " + BODY; ctx.fillStyle = "#ffffff";
+    ctx.fillText("Biz Tech Journals", pad + 100, y - 8);
+    ctx.font = "600 30px " + BODY; ctx.fillStyle = "#aeb9d4";
+    ctx.fillText("@biz_tech_journals", pad + 100, y + 36);
+
+    // Kicker + verdict
+    y += 170;
+    ctx.font = "800 32px " + BODY;
+    ctx.fillStyle = v.kind === "smart" ? "#3dd598" : v.kind === "warn" ? "#ffc95c" : "#ff8a6b";
+    ctx.fillText(v.label.replace(/^[^\w]+/, "").toUpperCase(), pad, y);
+    y += 40;
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 92px " + DISPLAY;
+    y = wrapText(ctx, v.big, pad, y + 92, W - pad * 2, 104);
+    y += 66;
+    ctx.font = "500 38px " + BODY; ctx.fillStyle = "#c3cbdf";
+    y = wrapText(ctx, v.text, pad, y, W - pad * 2, 54);
+
+    // Comparison card
+    y += 84;
+    var cardH = 470;
+    ctx.fillStyle = "rgba(255,255,255,0.07)"; roundRect(ctx, pad, y, W - pad * 2, cardH, 36); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 2; ctx.stroke();
+    var colW = (W - pad * 2) / 2, cy = y + 78;
+    function receipt(cx, label, total, math, barColor, frac){
+      ctx.font = "800 27px " + BODY; ctx.fillStyle = "#aeb9d4";
+      wrapText(ctx, label.toUpperCase(), cx, cy, colW - 70, 36);
+      ctx.font = "800 84px " + DISPLAY; ctx.fillStyle = "#fff";
+      ctx.fillText(fmt(total), cx, cy + 150);
+      ctx.font = "600 30px " + BODY; ctx.fillStyle = "#c3cbdf";
+      wrapText(ctx, math, cx, cy + 210, colW - 60, 42);
+      ctx.fillStyle = "rgba(255,255,255,0.14)"; roundRect(ctx, cx, cy + 320, colW - 70, 20, 10); ctx.fill();
+      ctx.fillStyle = barColor; roundRect(ctx, cx, cy + 320, Math.max(24, (colW - 70) * frac), 20, 10); ctx.fill();
+    }
+    var maxTotal = Math.max(s.payTotal, s.addTotal, 1);
+    receipt(pad + 44, "Just pay delivery", s.payTotal,
+      fmt(s.cart) + " cart + " + fmt(s.alreadyFree ? 0 : s.fee) + " fee", "#7d90c4", s.payTotal / maxTotal);
+    ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.beginPath();
+    ctx.moveTo(pad + colW, y + 44); ctx.lineTo(pad + colW, y + cardH - 44); ctx.stroke();
+    receipt(pad + colW + 44, "Add item · “free” delivery", s.addTotal,
+      fmt(s.cart) + " + " + fmt(s.extra) + " extra + " + fmt(s.addFee) + " fee", "#ff4d24", s.addTotal / maxTotal);
+
+    // Break-even strip
+    y += cardH + 64;
+    ctx.font = "800 30px " + BODY; ctx.fillStyle = "#ffb59f";
+    ctx.fillText("BREAK-EVEN VALUE OF THE EXTRA ITEM", pad, y);
+    ctx.font = "800 110px " + DISPLAY; ctx.fillStyle = "#fff";
+    ctx.fillText(fmt(s.breakEven), pad, y + 128);
+    ctx.font = "500 36px " + BODY; ctx.fillStyle = "#c3cbdf";
+    wrapText(ctx, s.breakEven > 0
+      ? "It needed to be worth at least this much to me. Would I buy it if delivery were already free?"
+      : "No break-even needed — the add-on saved cash on its own.",
+      pad, y + 196, W - pad * 2, 50);
+
+    // Footer
+    ctx.font = "800 34px " + BODY; ctx.fillStyle = "#ffb59f";
+    ctx.fillText("Free Delivery Trap Calculator", pad, H - 150);
+    ctx.font = "600 30px " + BODY; ctx.fillStyle = "#aeb9d4";
+    ctx.fillText("Comment FREE on the reel to get yours · @biz_tech_journals", pad, H - 96);
+
+    canvas.toBlob(function(blob){
+      if (!blob){ toast("Couldn’t create the card here — screenshot the result instead."); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "free-delivery-trap-result.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      toast("Story card downloaded — post it and tag @biz_tech_journals 📸");
+    }, "image/png");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
